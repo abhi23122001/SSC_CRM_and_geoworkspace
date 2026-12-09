@@ -1,0 +1,65 @@
+# Local secrets and private configuration
+.env
+.env.*
+!.env.example
+data/oauth_config.json
+**/config.local.yaml
+**/secrets/
+**/*.pem
+**/*.key
+**/*credentials*.json
+**/*token*.json
+**/*secret*.json
+data/oauth_config.json
+data/client_secret.json
+data/sheets_sync/*.csv
+
+# Hermes runtime state (do not commit local sessions/config)
+.hermes/config.yaml
+.hermes/sessions/
+.hermes/logs/
+.hermes/cache/
+.hermes/state/
+.hermes/downloads/
+
+# Local generated content and exports
+outputs/
+generated/
+private-client-data/
+*.sqlite
+*.sqlite3
+*.sqlite-shm
+*.sqlite-wal
+*.sqlite.*
+*.db
+*.log
+
+# Backups and archives
+backups/
+backup_*/
+*.zip
+*.tar.gz
+*.bundle
+*.bak*
+*.pre
+foundation/c/tmp/
+nul
+run_out.txt
+tmp_*.py
+tmp_*.db
+tmp_*.json
+tmp_*.csv
+data/m19_output/
+
+# Common local tooling
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local scratch / tool state
+__pycache__/
+*.pyc
+*.tmp
+*.swp
+*~
