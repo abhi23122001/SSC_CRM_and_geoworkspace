@@ -272,8 +272,23 @@ class Handler(BaseHTTPRequestHandler):
                 if err:
                     self._json_err(err, 403)
                     return
-                oauth_service.revoke_account_tokens(self.store.conn, ws, parts[2], "default")
-                self._json_ok({"ok": True, "provider": parts[2], "status": "disconnected"})
+                prov = parts[2].lower()
+                oauth_service.ensure_oauth_schema(self.store.conn)
+                self.store.conn.execute("DELETE FROM oauth_tokens WHERE workspace_id=? AND provider=?", (ws, prov))
+                self.store.conn.commit()
+                self._json_ok({"ok": True, "provider": prov, "status": "Not Connected"})
+                return
+            if len(parts) == 4 and parts[1] == "integrations" and parts[2] == "tokens":
+                if user.get("role") != "Owner":
+                    self._json_err("forbidden: Owner role required to revoke API tokens", 403)
+                    return
+                from foundation.domains import token_vault
+                ws, err = self._get_request_workspace(user)
+                if err:
+                    self._json_err(err, 403)
+                    return
+                res = token_vault.revoke_provider_token(self.store, ws, parts[3])
+                self._json_ok(res)
                 return
             if path.startswith("/api/sites/"):
                 self._handle_sites_route(path, user)
@@ -290,6 +305,39 @@ class Handler(BaseHTTPRequestHandler):
             # Public unauthenticated routes
             if path in ("/api/oauth/google/callback", "/api/oauth/callback"):
                 self._handle_oauth_callback_browser(parsed)
+                return
+            if path.startswith("/api/media/public/"):
+                parts = [x for x in path.split("/") if x]
+                if len(parts) >= 4 and parts[3].isdigit():
+                    qs = urllib.parse.parse_qs(parsed.query)
+                    exp_s = qs.get("exp", [""])[0]
+                    sig = qs.get("sig", [""])[0]
+                    from foundation.domains import token_vault
+                    if not token_vault.verify_public_media_sig(int(parts[3]), exp_s, sig):
+                        self._json_err("invalid or expired signed media signature", 403)
+                        return
+                    asset = self.store.fetchone("SELECT * FROM social_media_assets WHERE id=?", (int(parts[3]),))
+                    if not asset:
+                        self._json_err("media asset not found", 404)
+                        return
+                    from foundation.config import project_root
+                    fname = asset["filename"]
+                    p = Path(project_root()) / fname if not os.path.isabs(fname) else Path(fname)
+                    if not p.exists():
+                        p = Path(os.getcwd()) / "data" / "m19_output" / os.path.basename(fname)
+                    if not p.exists():
+                        self._json_err("media file not found on disk", 404)
+                        return
+                    b = p.read_bytes()
+                    ctype = "video/mp4" if p.name.endswith(".mp4") else ("image/png" if p.name.endswith(".png") else ("image/jpeg" if p.name.endswith((".jpg", ".jpeg")) else "application/octet-stream"))
+                    self.send_response(200)
+                    self.send_header("Content-Type", ctype)
+                    self.send_header("Content-Length", str(len(b)))
+                    self.send_header("Content-Disposition", f'inline; filename="{p.name}"')
+                    self.end_headers()
+                    self.wfile.write(b)
+                    return
+                self._json_err("invalid public media path", 400)
                 return
             if path in ("/favicon.ico", "/favicon.png"):
                 self._handle_static_favicon()
@@ -544,6 +592,8 @@ class Handler(BaseHTTPRequestHandler):
                     return
                 if len(parts) == 2:
                     self._handle_publish_list(user)
+                elif len(parts) >= 3 and parts[2] == "social":
+                    self._handle_publish_social(user)
                 elif len(parts) >= 3 and parts[2] == "reconcile":
                     self._handle_publish_reconcile(user, parts[2])
                 elif len(parts) >= 3:
@@ -2330,6 +2380,8 @@ class Handler(BaseHTTPRequestHandler):
                     return
                 if len(parts) == 2:
                     self._handle_publish_create(user)
+                elif len(parts) >= 3 and parts[2] == "social":
+                    self._handle_publish_social(user)
                 elif len(parts) == 4 and parts[3] == "reconcile":
                     self._handle_publish_reconcile(user, parts[2])
                 elif len(parts) == 3 and parts[2] == "reconcile":
@@ -3005,6 +3057,50 @@ class Handler(BaseHTTPRequestHandler):
             return
         self._json_ok({"job": job})
 
+    def _handle_publish_social(self, user: dict) -> None:
+        """Multi-platform publish/draft dispatch for Gemini images & Veo 3 videos using encrypted tokens."""
+        ws, err = self._get_request_workspace(user)
+        if err:
+            self._json_err(err, 403)
+            return
+        target_ws = ws if ws != "ALL" else "SSC"
+        if self.command == "GET":
+            rows = self.store.fetchall(
+                "SELECT * FROM social_published_posts WHERE workspace_id=? OR ?='ALL' ORDER BY id DESC LIMIT 50",
+                (target_ws, ws),
+            )
+            self._json_ok({"workspace": ws, "posts": rows})
+            return
+        if not self._has(user, ("approval:create", "workspace:manage")):
+            self._json_err("approval:create or workspace:manage required", 403)
+            return
+        data = _read_json(self)
+        from foundation.domains import social_publisher
+        actor_id = int(user.get("user_id") or user.get("id") or 1)
+        platforms = data.get("platforms") or []
+        caption = data.get("caption") or ""
+        hashtags = data.get("hashtags") or ""
+        title = data.get("title") or ""
+        aid = data.get("asset_id")
+        media_url = data.get("media_url") or ""
+        publish_now = bool(data.get("publish_now", False))
+        base_url = foundation_config.get_base_url(self.headers)
+        res = social_publisher.publish_media_to_platforms(
+            self.store,
+            target_ws,
+            actor_id,
+            platforms=platforms,
+            caption=caption,
+            title=title,
+            hashtags=hashtags,
+            asset_id=int(aid) if aid else None,
+            media_url=media_url,
+            publish_now=publish_now,
+            base_url=base_url,
+        )
+        self._sync_sheet(target_ws, "publishing")
+        self._json_ok(res, 200 if res.get("ok") or res.get("results") else 400)
+
     def _handle_social_accounts(self, user: dict) -> None:
         """Social account registry with multi-platform health and status."""
         ws, err = self._get_request_workspace(user)
@@ -3677,8 +3773,24 @@ class Handler(BaseHTTPRequestHandler):
                 "architectural_plan": "civil_infra",
             }
             style = style_aliases.get(raw_style, raw_style)
+            engine = data.get("engine") or "auto"
+            model = data.get("model") or None
+            ref_aid = data.get("reference_asset_id")
             from foundation.domains import ai_image_gen
-            res = ai_image_gen.generate_ai_image(self.store, prompt, workspace_id=ws, aspect_ratio=aspect, style_key=style, save_to_library=True)
+            res = ai_image_gen.generate_ai_image(
+                self.store,
+                prompt,
+                workspace_id=ws,
+                aspect_ratio=aspect,
+                style_key=style,
+                save_to_library=True,
+                engine=engine,
+                model=model,
+                reference_asset_id=int(ref_aid) if ref_aid else None,
+            )
+            if not res.get("ok"):
+                self._json_ok(res, 400)
+                return
             res.setdefault("seed", str(res.get("asset_id") or int(time.time())))
             self._json_ok(res)
             return
@@ -3703,8 +3815,10 @@ class Handler(BaseHTTPRequestHandler):
             return
 
         if path == "/api/studio/ai-image/styles":
-            from foundation.domains import ai_image_gen
-            self._json_ok(ai_image_gen.get_image_generation_styles())
+            from foundation.domains import ai_image_gen, token_vault
+            styles_res = ai_image_gen.get_image_generation_styles()
+            styles_res["gemini_configured"] = bool(token_vault.resolve_gemini_api_key(self.store.conn, ws))
+            self._json_ok(styles_res)
             return
 
         # AI Video Generation
@@ -3753,6 +3867,58 @@ class Handler(BaseHTTPRequestHandler):
             res.setdefault("codec", "H.264 / AAC")
             self._json_ok(res)
             return
+
+        # Google Veo 3 Cloud Video Generation (Text-to-Video & Image-to-Video)
+        if path == "/api/studio/veo3/models":
+            from foundation.domains import ai_video_gen, token_vault
+            res = ai_video_gen.list_veo_models()
+            res["gemini_configured"] = bool(token_vault.resolve_gemini_api_key(self.store.conn, ws))
+            self._json_ok(res)
+            return
+
+        if path == "/api/studio/veo3/generate":
+            if self.command != "POST":
+                self._json_err("method not allowed", 405)
+                return
+            from foundation.domains import ai_video_gen
+            prompt = (data.get("prompt") or data.get("topic") or "").strip()
+            model = data.get("model") or ai_video_gen.DEFAULT_VEO_MODEL
+            ratio = data.get("aspect_ratio") or "9:16"
+            resolution = data.get("resolution") or "720p"
+            dur = int(data.get("duration_seconds") or data.get("duration") or 8)
+            first_aid = data.get("first_frame_asset_id")
+            sync_flag = bool(data.get("sync", False))
+            res = ai_video_gen.start_veo3_job(
+                self.store,
+                ws if ws != "ALL" else "SSC",
+                uid,
+                prompt,
+                model=model,
+                aspect_ratio=ratio,
+                resolution=resolution,
+                duration_seconds=dur,
+                first_frame_asset_id=int(first_aid) if first_aid else None,
+                sync=sync_flag,
+            )
+            self._json_ok(res, 202 if res.get("queued") else (200 if res.get("ok") else 400))
+            return
+
+        if path == "/api/studio/veo3/jobs":
+            from foundation.domains import ai_video_gen
+            jobs = ai_video_gen.list_veo_jobs(self.store, ws)
+            self._json_ok({"ok": True, "jobs": jobs})
+            return
+
+        if path.startswith("/api/studio/veo3/jobs/"):
+            parts_veo = [x for x in path.split("/") if x]
+            if len(parts_veo) >= 5 and parts_veo[4].isdigit():
+                from foundation.domains import ai_video_gen
+                job = ai_video_gen.get_veo_job(self.store, int(parts_veo[4]))
+                if not job:
+                    self._json_err("veo3 job not found", 404)
+                    return
+                self._json_ok({"ok": True, "job": job})
+                return
 
         self._json_err("studio endpoint not found", 404)
 
@@ -3837,6 +4003,60 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(data)
             return
+
+        # Owner Encrypted API Key & Social Token Vault (Gemini, Veo 3, Instagram, Facebook, YouTube, LinkedIn, X)
+        if path.startswith("/api/integrations/tokens"):
+            from foundation.domains import token_vault
+            parts_tok = [x for x in path.split("/") if x]
+            if path == "/api/integrations/tokens/status" and self.command == "GET":
+                if user.get("role") != "Owner":
+                    self._json_err("forbidden: Owner role required to inspect token vault", 403)
+                    return
+                self._json_ok(token_vault.get_vault_status(self.store, ws if ws != "ALL" else "SSC"))
+                return
+            if path == "/api/integrations/tokens/save" and self.command == "POST":
+                if user.get("role") != "Owner":
+                    self._json_err("forbidden: Owner role required to configure API tokens", 403)
+                    return
+                prov = (data.get("provider") or "").strip()
+                tok = (data.get("token") or data.get("api_key") or data.get("access_token") or "").strip()
+                ident = (data.get("account_identifier") or data.get("account_id") or "").strip()
+                verify_flag = bool(data.get("verify", False))
+                extra = data.get("extra") if isinstance(data.get("extra"), dict) else {}
+                res = token_vault.save_provider_token(
+                    self.store,
+                    ws if ws != "ALL" else "SSC",
+                    prov,
+                    tok,
+                    account_identifier=ident,
+                    extra=extra,
+                    verify=verify_flag,
+                    actor_username=user.get("username", "owner"),
+                )
+                self._json_ok(res, 200 if res.get("ok") else 400)
+                return
+            if path == "/api/integrations/tokens/verify" and self.command == "POST":
+                if user.get("role") != "Owner":
+                    self._json_err("forbidden: Owner role required to verify API tokens", 403)
+                    return
+                prov = (data.get("provider") or "").strip()
+                tok = (data.get("token") or data.get("api_key") or data.get("access_token") or "").strip()
+                ident = (data.get("account_identifier") or "").strip()
+                target_ws = ws if ws != "ALL" else "SSC"
+                if not tok:
+                    tok, stored_ident = token_vault.resolve_provider_credential(self.store.conn, target_ws, prov)
+                    if not ident:
+                        ident = stored_ident
+                res = token_vault.verify_provider_token(prov, tok or "", ident)
+                self._json_ok(res, 200 if res.get("ok") else 400)
+                return
+            if len(parts_tok) == 5 and parts_tok[4] == "revoke" and self.command == "POST":
+                if user.get("role") != "Owner":
+                    self._json_err("forbidden: Owner role required to revoke API tokens", 403)
+                    return
+                res = token_vault.revoke_provider_token(self.store, ws if ws != "ALL" else "SSC", parts_tok[3])
+                self._json_ok(res)
+                return
 
         # Central Health Monitor
         if path in ("/api/integrations", "/api/integrations/summary", "/api/integrations/center/health", "/api/integrations/status", "/api/integrations/center/status"):

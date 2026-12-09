@@ -108,6 +108,15 @@ OAUTH_SPECS = {
         "env_client_secret": "GOOGLE_CLIENT_SECRET",
         "token_lifetime_days": 180,
     },
+    "twitter": {
+        "name": "Twitter / X OAuth 2.0",
+        "auth_endpoint": "https://twitter.com/i/oauth2/authorize",
+        "token_endpoint": "https://api.twitter.com/2/oauth2/token",
+        "scopes": ["tweet.read", "tweet.write", "users.read", "offline.access"],
+        "env_client_id": "X_CLIENT_ID",
+        "env_client_secret": "X_CLIENT_SECRET",
+        "token_lifetime_days": 90,
+    },
 }
 
 def ensure_oauth_schema(conn: sqlite3.Connection) -> None:

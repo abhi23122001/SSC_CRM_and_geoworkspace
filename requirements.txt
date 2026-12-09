@@ -1,4 +1,5 @@
 # SHAH GROUP AI OS — Production Python Dependencies
-# Core standard-library first, with hardened cryptography for token encryption at rest
+# Core standard-library + cryptography for AES-GCM token encryption + Gemini API SDK (Image & Veo 3)
 cryptography>=42.0.0
 cffi>=1.16.0
+google-genai>=2.25.0

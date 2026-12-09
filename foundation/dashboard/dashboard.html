@@ -2360,10 +2360,11 @@
       <div id="sub-mkt-ai-image" style="display:none">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
           <div>
-            <h3 style="margin:0 0 4px">AI Visual Asset & Marketing Image Studio</h3>
-            <div style="font-size:12px;color:var(--muted)">Zero-paid high-fidelity generation with Pollinations.ai + Offline Vector Branded fallback. Direct media library auto-registration.</div>
+            <h3 style="margin:0 0 4px">AI Visual Asset &amp; Gemini Image Studio</h3>
+            <div style="font-size:12px;color:var(--muted)">Generates high-fidelity assets with Gemini API (<code>gemini-3-pro-image</code> / <code>gemini-3.1-flash-image</code>) when <code>GEMINI_API_KEY</code> is connected, with free Pollinations &amp; offline vector fallback.</div>
           </div>
-          <div style="display:flex;gap:8px">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <span id="ai-img-gemini-badge" class="pill warn" style="font-size:11px">Checking Gemini Key...</span>
             <button id="btn-enhance-prompt" class="btn btn-secondary btn-sm">&#10024; Enhance with AI Brain</button>
             <button id="btn-generate-ai-img" class="btn btn-primary btn-sm">&#127912; Generate Image</button>
           </div>
@@ -2379,18 +2380,17 @@
 
             <div class="grid2">
               <div class="form-group">
-                <label style="font-size:11px;color:var(--muted);text-transform:uppercase">Domain Style Preset</label>
-                <select id="ai-img-preset" style="background:#020617;border:1px solid var(--line);color:var(--text);padding:7px;border-radius:6px;font-size:12px">
-                  <option value="dgps_survey">DGPS & Land Survey (RTK Rover, Total Station)</option>
-                  <option value="aerial_drone">Aerial Drone LiDAR (Point Cloud, Survey Flight)</option>
-                  <option value="civil_highway">Civil Infrastructure & Highway Paving</option>
-                  <option value="corporate_brand">Corporate Architecture & Executive Branding</option>
-                  <option value="architectural_plan">Cadastral Mapping & Contour Blueprints</option>
+                <label style="font-size:11px;color:var(--muted);text-transform:uppercase">AI Generation Engine / Model</label>
+                <select id="ai-img-engine" style="background:#020617;border:1px solid var(--line);color:var(--text);padding:7px;border-radius:6px;font-size:12px">
+                  <option value="auto">Auto (Gemini API if configured &rarr; Free Fallback)</option>
+                  <option value="gemini-3-pro-image">Gemini 3 Pro Image (Nano Banana Pro)</option>
+                  <option value="gemini-3.1-flash-image">Gemini 3.1 Flash Image (Nano Banana 2)</option>
+                  <option value="pollinations">Pollinations.ai Free Engine</option>
                 </select>
               </div>
 
               <div class="form-group">
-                <label style="font-size:11px;color:var(--muted);text-transform:uppercase">Aspect Ratio & Format</label>
+                <label style="font-size:11px;color:var(--muted);text-transform:uppercase">Aspect Ratio &amp; Format</label>
                 <select id="ai-img-ratio" style="background:#020617;border:1px solid var(--line);color:var(--text);padding:7px;border-radius:6px;font-size:12px">
                   <option value="1:1">1:1 Square Feed (1080x1080)</option>
                   <option value="9:16">9:16 Vertical Story/Reel (1080x1920)</option>
@@ -2399,8 +2399,20 @@
               </div>
             </div>
 
-            <div style="background:#020617;padding:10px;border-radius:8px;border-left:3px solid var(--good);font-size:12px;color:var(--muted)">
-              <strong style="color:var(--good)">Zero-Paid Guarantee:</strong> Powered by Pollinations.ai free engine with automatic fallback to high-resolution offline SVG/Canvas branded generator. Stored locally under <code>data/media/</code>.
+            <div class="form-group">
+              <label style="font-size:11px;color:var(--muted);text-transform:uppercase">Domain Style Preset</label>
+              <select id="ai-img-preset" style="background:#020617;border:1px solid var(--line);color:var(--text);padding:7px;border-radius:6px;font-size:12px">
+                <option value="dgps_survey">DGPS &amp; Land Survey (RTK Rover, Total Station)</option>
+                <option value="aerial_drone">Aerial Drone LiDAR (Point Cloud, Survey Flight)</option>
+                <option value="civil_highway">Civil Infrastructure &amp; Highway Paving</option>
+                <option value="corporate_brand">Corporate Architecture &amp; Executive Branding</option>
+                <option value="architectural_plan">Cadastral Mapping &amp; Contour Blueprints</option>
+              </select>
+            </div>
+
+            <div style="background:#020617;padding:10px;border-radius:8px;border-left:3px solid var(--accent);font-size:12px;color:var(--muted);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+              <span>Assets auto-register to Media Library so you can animate them in <strong>Veo 3</strong> or post via API tokens.</span>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="document.querySelector('.nav .item[data-sec=\'owner-setup\']')?.click()" style="font-size:11px">&#128273; Configure Gemini Key</button>
             </div>
           </div>
 
@@ -2410,14 +2422,16 @@
               <div id="ai-img-placeholder" style="text-align:center;padding:40px 20px;color:var(--muted)">
                 <div style="font-size:48px;margin-bottom:10px">&#127912;</div>
                 <strong style="color:var(--text);font-size:14px">AI Generated Image Monitor</strong>
-                <p style="font-size:12px;margin:8px 0 0">Select a preset, enter your prompt, and click "Generate Image" to render.</p>
+                <p style="font-size:12px;margin:8px 0 0">Select engine &amp; preset, enter your prompt, and click "Generate Image".</p>
               </div>
               <img id="ai-img-output" src="" alt="AI Output" style="display:none;max-width:100%;max-height:380px;border-radius:8px;border:1px solid var(--line);object-fit:contain;box-shadow:0 8px 24px rgba(0,0,0,0.5)">
             </div>
             <div id="ai-img-telemetry" style="width:100%;margin-top:12px;font-size:11px;color:var(--muted);text-align:center;display:none"></div>
-            <div id="ai-img-actions" style="margin-top:10px;display:none;gap:8px">
-              <a id="ai-img-download-link" href="#" download="shah_ai_image.png" class="btn btn-secondary btn-sm">&#128229; Download Image</a>
-              <button id="ai-img-use-canvas" class="btn btn-primary btn-sm">&#128396; Send to Canvas Editor</button>
+            <div id="ai-img-actions" style="margin-top:10px;display:none;gap:8px;flex-wrap:wrap;justify-content:center">
+              <a id="ai-img-download-link" href="#" download="shah_ai_image.png" class="btn btn-secondary btn-sm">&#128229; Download</a>
+              <button id="ai-img-use-canvas" class="btn btn-secondary btn-sm">&#128396; Canvas Editor</button>
+              <button id="ai-img-to-veo3" class="btn btn-primary btn-sm">&#127916; Animate with Veo 3</button>
+              <button id="ai-img-to-publish" class="btn btn-primary btn-sm" style="background:#10b981;border-color:#10b981">&#128640; Send to Publisher</button>
             </div>
           </div>
         </div>
@@ -2427,12 +2441,55 @@
       <div id="sub-mkt-ai-video" style="display:none">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
           <div>
-            <h3 style="margin:0 0 4px">AI Script-to-Video Reel Synthesizer</h3>
-            <div style="font-size:12px;color:var(--muted)">Decomposes any business topic into cinematic scenes, multi-scene visual storyboard, and renders 1080x1920 MP4 via local FFmpeg.</div>
+            <h3 style="margin:0 0 4px">Veo 3 Cinema AI &amp; Script-to-Video Studio</h3>
+            <div style="font-size:12px;color:var(--muted)">Generate real AI videos with Google <strong>Veo 3</strong> (Text-to-Video &amp; Gemini Image-to-Video) or synthesize instant 1080x1920 reels locally via FFmpeg.</div>
           </div>
-          <div style="display:flex;gap:8px">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <span id="veo3-api-status-badge" class="pill warn" style="font-size:11px">Checking Veo 3 Key...</span>
             <button id="btn-generate-video-storyboard" class="btn btn-secondary btn-sm">&#128221; Generate Storyboard</button>
-            <button id="btn-render-ai-video" class="btn btn-primary btn-sm">&#127916; Render 1080x1920 MP4</button>
+            <button id="btn-render-ai-video" class="btn btn-secondary btn-sm">&#127916; Render Local FFmpeg MP4</button>
+            <button id="btn-render-veo3-video" class="btn btn-primary btn-sm">&#10024; Generate with Veo 3</button>
+          </div>
+        </div>
+
+        <!-- Google Veo 3 Cinema AI Controls -->
+        <div class="card" style="background:#0b1120;border-left:4px solid #38bdf8;margin-bottom:14px">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+            <strong style="font-size:13px;color:var(--accent)">&#127909; Google Veo 3 Video Generator (Gemini API)</strong>
+            <span id="veo3-job-progress" style="font-size:11px;color:var(--muted)">Ready</span>
+          </div>
+          <div class="grid3" style="gap:10px;margin-bottom:10px">
+            <div class="form-group">
+              <label style="font-size:11px;color:var(--muted)">Veo 3 Model</label>
+              <select id="ai-vid-veo-model" style="background:#020617;border:1px solid var(--line);color:var(--text);padding:6px;border-radius:6px;font-size:12px">
+                <option value="veo-3.1-generate-001">Veo 3.1 Generate (Best Quality + Audio)</option>
+                <option value="veo-3.1-fast-generate-preview">Veo 3.1 Fast Preview</option>
+                <option value="veo-3.0-generate-001">Veo 3.0 Stable</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label style="font-size:11px;color:var(--muted)">Aspect Ratio &amp; Resolution</label>
+              <div style="display:flex;gap:6px">
+                <select id="ai-vid-ratio" style="flex:1;background:#020617;border:1px solid var(--line);color:var(--text);padding:6px;border-radius:6px;font-size:12px">
+                  <option value="9:16" selected>9:16 Vertical (Reels/Shorts)</option>
+                  <option value="16:9">16:9 Widescreen (YouTube/LinkedIn)</option>
+                </select>
+                <select id="ai-vid-res" style="width:90px;background:#020617;border:1px solid var(--line);color:var(--text);padding:6px;border-radius:6px;font-size:12px">
+                  <option value="720p" selected>720p</option>
+                  <option value="1080p">1080p</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label style="font-size:11px;color:var(--muted)">Starting Frame (Optional Gemini Image)</label>
+              <select id="ai-vid-first-frame" style="background:#020617;border:1px solid var(--line);color:var(--text);padding:6px;border-radius:6px;font-size:12px">
+                <option value="">None (Text-to-Video only)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:0">
+            <label style="font-size:11px;color:var(--muted)">Veo 3 Cinema Visual Prompt</label>
+            <input id="ai-vid-veo-prompt" placeholder="e.g. Cinematic aerial drone sweep over engineers operating DGPS RTK base station along an expressway at golden hour, realistic textures, smooth camera motion" style="background:#020617;border:1px solid var(--line);color:var(--text);padding:7px 10px;border-radius:6px;font-size:12px;width:100%">
           </div>
         </div>
 
@@ -2448,6 +2505,7 @@
               <div class="form-group">
                 <label style="font-size:11px;color:var(--muted);text-transform:uppercase">Target Duration</label>
                 <select id="ai-vid-duration" style="background:#020617;border:1px solid var(--line);color:var(--text);padding:7px;border-radius:6px;font-size:12px">
+                  <option value="8">8 Seconds (Veo 3 Clip)</option>
                   <option value="15">15 Seconds (Quick Hook Reel)</option>
                   <option value="30" selected>30 Seconds (Standard Showcase)</option>
                   <option value="60">60 Seconds (Full Technical Overview)</option>
@@ -2474,17 +2532,21 @@
 
           <!-- Right: Video Player & Compilation Monitor -->
           <div class="card" style="display:flex;flex-direction:column;align-items:center;background:#0b1120">
-            <h4 style="margin:0 0 10px;align-self:flex-start">Vertical 1080x1920 MP4 Output Player</h4>
+            <h4 style="margin:0 0 10px;align-self:flex-start">MP4 Output Player (Veo 3 / Local FFmpeg)</h4>
             <div style="position:relative;width:100%;max-width:280px;aspect-ratio:9/16;background:#020617;border-radius:10px;overflow:hidden;border:1px solid var(--line);display:flex;align-items:center;justify-content:center">
               <video id="ai-vid-player" controls playsinline style="width:100%;height:100%;object-fit:cover;display:none"></video>
               <div id="ai-vid-placeholder" style="text-align:center;padding:20px;color:var(--muted)">
                 <div style="font-size:36px;margin-bottom:8px">&#127916;</div>
-                <strong style="color:var(--text);font-size:14px">1080x1920 Vertical MP4 Player</strong>
-                <p style="font-size:11px;margin:6px 0 0">Click "Render 1080x1920 MP4" to trigger local FFmpeg synthesis.</p>
+                <strong style="color:var(--text);font-size:14px">MP4 Video Preview Player</strong>
+                <p style="font-size:11px;margin:6px 0 0">Click "Generate with Veo 3" or "Render Local FFmpeg MP4" to create your video.</p>
               </div>
             </div>
             <div id="ai-vid-telemetry" style="width:100%;margin-top:12px;font-size:11px;color:var(--muted);text-align:center">
-              Engine: Local FFmpeg &bull; Resolution: 1080x1920 &bull; Codec: H.264/AAC
+              Engine: Ready (Veo 3 Cloud &amp; Local FFmpeg)
+            </div>
+            <div id="ai-vid-actions" style="margin-top:10px;display:none;gap:8px">
+              <a id="ai-vid-download-link" href="#" download="shah_ai_video.mp4" class="btn btn-secondary btn-sm">&#128229; Download MP4</a>
+              <button id="ai-vid-to-publish" class="btn btn-primary btn-sm" style="background:#10b981;border-color:#10b981">&#128640; Send Video to Publisher</button>
             </div>
           </div>
         </div>
@@ -2903,8 +2965,12 @@
               </div>
 
               <div>
+                <label style="font-size:12px;font-weight:600;display:block;margin-bottom:6px">Pick Generated Gemini Image / Veo 3 Video:</label>
+                <select id="pub-studio-asset-select" class="input" style="width:100%;margin-bottom:8px" onchange="onSelectStudioAssetForPublish(this.value)">
+                  <option value="">-- Select from Studio Media Library (or paste URL below) --</option>
+                </select>
                 <label style="font-size:12px;font-weight:600;display:block;margin-bottom:6px">Media Asset / Creative URL:</label>
-                <input type="text" id="ig-post-media-url" class="input" placeholder="e.g. /brand/ssc_rtk_banner.png or data/m19_output/reel_01.mp4" style="width:100%" oninput="updateIGMediaPreview()">
+                <input type="text" id="ig-post-media-url" class="input" placeholder="e.g. /api/media/download/12 or https://..." style="width:100%" oninput="updateIGMediaPreview()">
               </div>
 
               <div>
@@ -2941,12 +3007,35 @@
               </div>
 
               <!-- Action Buttons -->
-              <div style="display:flex;gap:8px;margin-top:auto">
+              <div style="display:flex;gap:8px;margin-top:auto;flex-wrap:wrap">
                 <button class="btn btn-secondary btn-sm" onclick="saveInstagramDraft()">&#128190; Save Draft</button>
                 <button class="btn btn-secondary btn-sm" onclick="openInstagramPreviewModal()">&#128065; Mobile Preview</button>
-                <button class="btn btn-primary btn-sm" style="flex:1" onclick="submitInstagramMultiPublish()">&#128640; Publish to Selected Accounts</button>
+                <button class="btn btn-primary btn-sm" style="flex:1" onclick="submitInstagramMultiPublish()">&#128640; Publish IG Multi-Accounts</button>
               </div>
             </div>
+          </div>
+
+          <!-- Unified Multi-Platform Publisher (Connected API Tokens: IG, FB, YouTube, LinkedIn, X) -->
+          <div style="border-top:1px solid var(--line);padding-top:14px;margin-top:8px">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+              <div>
+                <strong style="font-size:13px;color:var(--accent)">&#127760; Cross-Platform API Token Dispatcher (All Connected Channels)</strong>
+                <div style="font-size:11px;color:var(--muted)">Posts generated Gemini Images &amp; Veo 3 Videos directly to verified API-token / OAuth platforms, or stages safely for Owner approval.</div>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="document.querySelector('.nav .item[data-sec=\'owner-setup\']')?.click()">&#128273; Manage API Tokens</button>
+            </div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:10px;background:#0b1120;padding:10px 12px;border-radius:8px;border:1px solid var(--line)">
+              <label style="font-size:12px;display:flex;align-items:center;gap:5px"><input type="checkbox" class="pub-plat-cb" value="instagram" checked> Instagram</label>
+              <label style="font-size:12px;display:flex;align-items:center;gap:5px"><input type="checkbox" class="pub-plat-cb" value="facebook" checked> Facebook Page</label>
+              <label style="font-size:12px;display:flex;align-items:center;gap:5px"><input type="checkbox" class="pub-plat-cb" value="youtube"> YouTube Video/Shorts</label>
+              <label style="font-size:12px;display:flex;align-items:center;gap:5px"><input type="checkbox" class="pub-plat-cb" value="linkedin"> LinkedIn Corporate</label>
+              <label style="font-size:12px;display:flex;align-items:center;gap:5px"><input type="checkbox" class="pub-plat-cb" value="twitter"> Twitter / X</label>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="submitUnifiedSocialPublish(false)">&#128203; Stage Draft for Approval</button>
+              <button type="button" class="btn btn-primary btn-sm" style="background:#10b981;border-color:#10b981" onclick="submitUnifiedSocialPublish(true)">&#128640; Publish Live via API Tokens</button>
+            </div>
+            <div id="multi-publish-results" style="margin-top:10px;font-size:12px"></div>
           </div>
         </div>
 
@@ -3899,6 +3988,20 @@
             </div>
           </div>
 
+        </div>
+      </div>
+
+      <!-- Owner Encrypted API Keys & Social Token Vault -->
+      <div class="card" id="owner-token-vault-card" style="padding:20px;margin-bottom:24px;border-left:4px solid #38bdf8;background:var(--panel-2)">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+          <div>
+            <h3 style="margin:0 0 4px">&#128273; Owner API Keys &amp; Social Publishing Token Vault (AES-256-GCM)</h3>
+            <div style="font-size:12px;color:var(--muted)">Connect your <strong>Gemini API Key</strong> (for Gemini Image &amp; Veo 3 Video) and direct official platform API tokens securely. Keys are encrypted at rest and never exposed in browser storage.</div>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="loadOwnerTokenVault()">&#8635; Refresh Vault</button>
+        </div>
+        <div id="owner-token-vault-list" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px">
+          <div style="color:var(--muted);font-size:12px">Loading encrypted token vault...</div>
         </div>
       </div>
 
@@ -7278,12 +7381,28 @@ async function renderAiImageStudio(){
   const pInput = $("#ai-img-prompt");
   const pPreset = $("#ai-img-preset");
   const pRatio = $("#ai-img-ratio");
+  const pEngine = $("#ai-img-engine");
+  const geminiBadge = $("#ai-img-gemini-badge");
   const outImg = $("#ai-img-output");
   const phBox = $("#ai-img-placeholder");
   const telem = $("#ai-img-telemetry");
   const actBox = $("#ai-img-actions");
   const dLink = $("#ai-img-download-link");
   const btnCanvas = $("#ai-img-use-canvas");
+  const btnToVeo = $("#ai-img-to-veo3");
+  const btnToPub = $("#ai-img-to-publish");
+
+  api("/api/studio/ai-image/styles").then(s => {
+    if(geminiBadge){
+      if(s && s.gemini_configured){
+        geminiBadge.className = "pill ok";
+        geminiBadge.textContent = "Gemini API Key Active";
+      } else {
+        geminiBadge.className = "pill warn";
+        geminiBadge.textContent = "Gemini Key Not Set (Using Free Fallback)";
+      }
+    }
+  }).catch(()=>{});
 
   if(btnEnhance){
     btnEnhance.onclick = async ()=>{
@@ -7310,9 +7429,10 @@ async function renderAiImageStudio(){
       const prompt = pInput.value.trim() || "High precision DGPS RTK surveying engineers on four-lane highway alignment";
       btnGen.disabled = true;
       btnGen.textContent = "Generating...";
+      const selectedEngine = pEngine ? pEngine.value : "auto";
       if(telem){
         telem.style.display = "block";
-        telem.innerHTML = `<span class="pill info">Rendering high-res image... Zero paid billing</span>`;
+        telem.innerHTML = `<span class="pill info">Generating via ${esc(selectedEngine)}...</span>`;
       }
       try{
         const j = await api("/api/studio/ai-image/generate", {
@@ -7321,31 +7441,36 @@ async function renderAiImageStudio(){
             prompt: prompt,
             style_preset: pPreset.value,
             aspect_ratio: pRatio.value,
+            engine: selectedEngine,
             workspace_id: state.ws
           }
         });
 
         if(j.image_url){
+          window._lastAiImageAssetId = j.asset_id || null;
+          window._lastAiImageUrl = j.download_url || j.image_url;
+          window._lastAiImagePrompt = prompt;
           if(outImg){
             outImg.src = j.image_url;
             outImg.style.display = "block";
           }
           if(phBox) phBox.style.display = "none";
           if(actBox) actBox.style.display = "flex";
-          if(dLink) dLink.href = j.image_url;
+          if(dLink) dLink.href = j.download_url || j.image_url;
           if(telem){
             telem.innerHTML = `
               <strong>Provider:</strong> ${esc(j.provider)} &bull; 
               <strong>Resolution:</strong> ${esc(j.width)}x${esc(j.height)} (${esc(j.aspect_ratio)}) &bull; 
-              <strong>Seed:</strong> ${esc(j.seed)} &bull; 
-              <strong>Asset ID:</strong> ${esc(j.asset_id)}
+              <strong>Asset ID:</strong> ${esc(j.asset_id)}${j.fallback_reason ? ` &bull; <span style="color:var(--warn)">${esc(j.fallback_reason)}</span>` : ""}
             `;
           }
-          toast("AI Image generated and registered to Media Library");
+          toast(`Image generated via ${j.provider} and saved to Media Library`);
           renderMediaAssets();
+          if(typeof loadStudioMediaPicker === "function") loadStudioMediaPicker();
         }
       }catch(err){
-        toast(err.message || "Image generation completed", "bad");
+        toast(err.message || "Image generation failed", "bad");
+        if(telem) telem.innerHTML = `<span class="pill bad">${esc(err.message || "Generation error")}</span>`;
       }finally{
         btnGen.disabled = false;
         btnGen.innerHTML = "&#127912; Generate Image";
@@ -7358,6 +7483,33 @@ async function renderAiImageStudio(){
       const canvasBtn = document.querySelector("#subnav-marketing button[data-sub='editor-canvas']");
       if(canvasBtn) canvasBtn.click();
       toast("Image ready in media library for Canvas overlays");
+    };
+  }
+  if(btnToVeo){
+    btnToVeo.onclick = ()=>{
+      const vidBtn = document.querySelector("#subnav-marketing button[data-sub='ai-video']");
+      if(vidBtn) vidBtn.click();
+      if(typeof loadStudioMediaPicker === "function") loadStudioMediaPicker();
+      if(window._lastAiImageAssetId && $("#ai-vid-first-frame")){
+        $("#ai-vid-first-frame").value = String(window._lastAiImageAssetId);
+      }
+      if(window._lastAiImagePrompt && $("#ai-vid-veo-prompt")){
+        $("#ai-vid-veo-prompt").value = `Animate smoothly: ${window._lastAiImagePrompt}`;
+      }
+      toast("Loaded Gemini image as starting frame in Veo 3 Studio!");
+    };
+  }
+  if(btnToPub){
+    btnToPub.onclick = ()=>{
+      const pubBtn = document.querySelector("#subnav-marketing button[data-sub='publishing']");
+      if(pubBtn) pubBtn.click();
+      if(typeof loadStudioMediaPicker === "function") loadStudioMediaPicker();
+      if(window._lastAiImageAssetId){
+        window._selectedPublishAssetId = window._lastAiImageAssetId;
+        if($("#pub-studio-asset-select")) $("#pub-studio-asset-select").value = String(window._lastAiImageAssetId);
+      }
+      if($("#ig-post-media-url")) $("#ig-post-media-url").value = window._lastAiImageUrl || "";
+      toast("Image loaded into Cross-Platform Publisher!");
     };
   }
 }
@@ -7466,14 +7618,131 @@ async function renderAiVideoStudio(){
             `;
           }
           toast("1080x1920 Video successfully rendered and loaded!");
+          window._lastRenderedVideoAssetId = j.asset_id || null;
+          window._lastRenderedVideoUrl = vUrl;
+          if($("#ai-vid-actions")) $("#ai-vid-actions").style.display = "flex";
+          if($("#ai-vid-download-link")) $("#ai-vid-download-link").href = vUrl;
           renderMediaAssets();
+          if(typeof loadStudioMediaPicker === "function") loadStudioMediaPicker();
         }
       }catch(err){
         toast(err.message || "Video rendering failed", "bad");
       }finally{
         btnRender.disabled = false;
-        btnRender.innerHTML = "&#127916; Render 1080x1920 MP4";
+        btnRender.innerHTML = "&#127916; Render Local FFmpeg MP4";
       }
+    };
+  }
+
+  // Google Veo 3 Cloud Cinema Video Studio
+  const veoBadge = $("#veo3-api-status-badge");
+  const btnVeo = $("#btn-render-veo3-video");
+  const veoProg = $("#veo3-job-progress");
+  const btnVidPub = $("#ai-vid-to-publish");
+
+  api("/api/studio/veo3/models").then(m => {
+    if(veoBadge){
+      if(m && m.gemini_configured){
+        veoBadge.className = "pill ok";
+        veoBadge.textContent = "Veo 3 API Key Active";
+      } else {
+        veoBadge.className = "pill warn";
+        veoBadge.textContent = "Configure GEMINI_API_KEY in Token Vault";
+      }
+    }
+  }).catch(()=>{});
+
+  if(typeof loadStudioMediaPicker === "function") loadStudioMediaPicker();
+
+  if(btnVeo){
+    btnVeo.onclick = async ()=>{
+      const veoPromptEl = $("#ai-vid-veo-prompt");
+      const prompt = (veoPromptEl && veoPromptEl.value.trim()) || (vTopic ? vTopic.value.trim() : "") || "Cinematic DGPS RTK survey drone flight over expressway";
+      const model = ($("#ai-vid-veo-model") && $("#ai-vid-veo-model").value) || "veo-3.1-generate-001";
+      const ratio = ($("#ai-vid-ratio") && $("#ai-vid-ratio").value) || "9:16";
+      const resVal = ($("#ai-vid-res") && $("#ai-vid-res").value) || "720p";
+      const rawDur = parseInt((vDur && vDur.value) || "8", 10);
+      const dur = [4, 6, 8].includes(rawDur) ? rawDur : 8;
+      const firstAid = ($("#ai-vid-first-frame") && $("#ai-vid-first-frame").value) || null;
+
+      btnVeo.disabled = true;
+      btnVeo.textContent = "Starting Veo 3...";
+      if(veoProg) veoProg.innerHTML = `<span class="pill info">Submitting ${esc(model)} job...</span>`;
+      try{
+        const startRes = await api("/api/studio/veo3/generate", {
+          method: "POST",
+          body: {
+            prompt,
+            model,
+            aspect_ratio: ratio,
+            resolution: resVal,
+            duration_seconds: dur,
+            first_frame_asset_id: firstAid ? parseInt(firstAid, 10) : null,
+            workspace_id: state.ws
+          }
+        });
+        if(!startRes.ok){
+          throw new Error(startRes.error || "Failed to queue Veo 3 render");
+        }
+        const jobId = startRes.job_id;
+        toast(`Veo 3 render job #${jobId} started. Polling progress...`);
+
+        let doneJob = startRes.job;
+        for(let i = 0; i < 90; i++){
+          if(doneJob && (doneJob.status === "completed" || doneJob.status === "failed")) break;
+          if(veoProg) veoProg.innerHTML = `<span class="pill info">Veo 3 Job #${jobId}: ${esc((doneJob && doneJob.status) || "running")}...</span>`;
+          await new Promise(r => setTimeout(r, 4000));
+          const poll = await api(`/api/studio/veo3/jobs/${jobId}`);
+          doneJob = poll.job;
+        }
+
+        if(!doneJob || doneJob.status === "failed"){
+          const errMsg = (doneJob && doneJob.error_message) || "Veo 3 job failed";
+          if(veoProg) veoProg.innerHTML = `<span class="pill bad">${esc(errMsg)}</span>`;
+          toast(errMsg, "bad");
+        } else if(doneJob.status === "completed" && doneJob.video_url){
+          window._lastRenderedVideoAssetId = doneJob.asset_id;
+          window._lastRenderedVideoUrl = doneJob.video_url;
+          if(player){
+            player.src = doneJob.video_url;
+            player.style.display = "block";
+            player.load();
+          }
+          if(phPlayer) phPlayer.style.display = "none";
+          if(veoProg) veoProg.innerHTML = `<span class="pill ok">Veo 3 Complete (Asset #${doneJob.asset_id})</span>`;
+          if(telem){
+            telem.innerHTML = `<strong style="color:var(--good)">Veo 3 Render Complete:</strong> ${esc(model)} &bull; ${esc(ratio)} ${esc(resVal)} &bull; Asset #${doneJob.asset_id}`;
+          }
+          if($("#ai-vid-actions")) $("#ai-vid-actions").style.display = "flex";
+          if($("#ai-vid-download-link")) $("#ai-vid-download-link").href = doneJob.video_url;
+          toast("Veo 3 video ready!");
+          renderMediaAssets();
+          if(typeof loadStudioMediaPicker === "function") loadStudioMediaPicker();
+        } else {
+          if(veoProg) veoProg.innerHTML = `<span class="pill warn">Job #${jobId} still rendering in background</span>`;
+        }
+      }catch(e){
+        if(veoProg) veoProg.innerHTML = `<span class="pill bad">${esc(e.message)}</span>`;
+        toast(e.message || "Veo 3 error", "bad");
+      }finally{
+        btnVeo.disabled = false;
+        btnVeo.innerHTML = "&#10024; Generate with Veo 3";
+      }
+    };
+  }
+
+  if(btnVidPub){
+    btnVidPub.onclick = ()=>{
+      const pubBtn = document.querySelector("#subnav-marketing button[data-sub='publishing']");
+      if(pubBtn) pubBtn.click();
+      if(typeof loadStudioMediaPicker === "function") loadStudioMediaPicker();
+      if(window._lastRenderedVideoAssetId){
+        window._selectedPublishAssetId = window._lastRenderedVideoAssetId;
+        if($("#pub-studio-asset-select")) $("#pub-studio-asset-select").value = String(window._lastRenderedVideoAssetId);
+      }
+      if($("#ig-post-media-url")) $("#ig-post-media-url").value = window._lastRenderedVideoUrl || "";
+      if($("#ig-post-media-type")) $("#ig-post-media-type").value = "REEL";
+      toast("Video loaded into Cross-Platform Publisher!");
     };
   }
 }
@@ -10322,7 +10591,8 @@ function refreshSocialCardsStatus(accs){
     const badge = $(`#badge-status-${p}`);
     const btn = $(`#btn-connect-${p}`);
     const acc = platMap[p];
-    if(acc && (acc.status === 'connected' || acc.connection_status === 'connected')){
+    const stLow = ((acc && (acc.status || acc.connection_status)) || '').toLowerCase();
+    if(acc && stLow === 'connected'){
       if(badge){
         badge.className = 'pill ok';
         badge.innerHTML = '&#9679; Connected &amp; Live';
@@ -10342,11 +10612,13 @@ async function loadSocialIntegrationChannels(){
     const accs = j.accounts || [];
     refreshSocialCardsStatus(accs);
     if(!grid) return;
-    grid.innerHTML = accs.slice(0, 6).map(a => `
+    grid.innerHTML = accs.slice(0, 6).map(a => {
+      const isConn = ((a.status || a.connection_status || '').toLowerCase() === 'connected');
+      return `
       <div class="card" style="padding:14px;background:var(--panel-2);border:1px solid var(--line);border-radius:8px">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
           <strong style="font-size:13px;color:var(--text)">${esc(a.display_name || a.account_name)}</strong>
-          <span class="pill ${a.status === 'connected' ? 'ok' : 'pending'}">${esc(a.status)}</span>
+          <span class="pill ${isConn ? 'ok' : 'pending'}">${esc(a.status)}</span>
         </div>
         <div style="font-size:11px;color:var(--muted);margin-bottom:8px">Platform: ${esc(a.platform).toUpperCase()} &bull; ${esc(a.channel_category || 'Business')}</div>
         <div style="display:flex;gap:6px">
@@ -10354,7 +10626,8 @@ async function loadSocialIntegrationChannels(){
           <button class="btn btn-secondary btn-sm" style="flex:1" onclick="openConnectModal('${esc(a.platform)}')">Settings</button>
         </div>
       </div>
-    `).join("");
+    `;
+    }).join("");
   }catch(e){
     if(grid) grid.innerHTML = `<div class="pill bad">${esc(e.message)}</div>`;
   }
@@ -11377,6 +11650,7 @@ async function connectAllPlatformsDirect(){
 window.connectAllPlatformsDirect = connectAllPlatformsDirect;
 
 async function loadOwnerSetupChecklist(){
+  if(typeof loadOwnerTokenVault === "function") loadOwnerTokenVault();
   const container = $("#owner-setup-categories-container");
   if(!container) return;
   try{
@@ -14228,6 +14502,189 @@ window.addEventListener("DOMContentLoaded", () => {
     };
   }
 });
+
+// -----------------------------------------------------------------------------
+// OWNER ENCRYPTED TOKEN VAULT (GEMINI API, VEO 3 & SOCIAL API TOKENS)
+// -----------------------------------------------------------------------------
+async function loadOwnerTokenVault(){
+  const listEl = $("#owner-token-vault-list");
+  if(!listEl) return;
+  try{
+    const res = await api(`/api/integrations/tokens/status?workspace=${encodeURIComponent(state.ws || 'SSC')}`);
+    const tokens = res.tokens || [];
+    listEl.innerHTML = tokens.map(t => {
+      const badgeCls = t.verified ? "ok" : (t.connected ? "info" : "warn");
+      const badgeTxt = t.verified ? "Verified & Live" : (t.connected ? `Connected (${esc(t.masked_token)})` : "Not Configured");
+      return `
+        <div style="background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+            <strong style="font-size:13px">${esc(t.label)}</strong>
+            <span class="pill ${badgeCls}" style="font-size:10px">${badgeTxt}</span>
+          </div>
+          ${t.verified_name ? `<div style="font-size:11px;color:var(--good)">Account: ${esc(t.verified_name)}</div>` : ""}
+          <div>
+            <label style="font-size:10px;color:var(--muted);display:block;margin-bottom:3px">${esc(t.account_label)}</label>
+            <input id="vault-ident-${esc(t.provider)}" class="input" value="${esc(t.account_identifier || '')}" placeholder="${esc(t.account_label)}" style="width:100%;font-size:12px;padding:6px 8px">
+          </div>
+          <div>
+            <label style="font-size:10px;color:var(--muted);display:block;margin-bottom:3px">API Key / Access Token</label>
+            <input id="vault-tok-${esc(t.provider)}" type="password" class="input" placeholder="${t.connected ? 'Encrypted token saved (' + esc(t.masked_token) + ') — paste new to replace' : 'Paste API Key or Access Token'}" style="width:100%;font-size:12px;padding:6px 8px">
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="btn btn-primary btn-sm" style="flex:1" onclick="saveVaultToken('${esc(t.provider)}', true)">&#9989; Verify &amp; Save</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="saveVaultToken('${esc(t.provider)}', false)">Save</button>
+            ${t.connected ? `<button type="button" class="btn btn-secondary btn-sm" onclick="revokeVaultToken('${esc(t.provider)}')" style="color:var(--bad)">Revoke</button>` : ""}
+          </div>
+        </div>
+      `;
+    }).join("");
+  }catch(e){
+    listEl.innerHTML = `<div style="font-size:12px;color:var(--muted)">Owner role required to manage encrypted API tokens.</div>`;
+  }
+}
+window.loadOwnerTokenVault = loadOwnerTokenVault;
+
+async function saveVaultToken(provider, verify){
+  const tokEl = $(`#vault-tok-${provider}`);
+  const idEl = $(`#vault-ident-${provider}`);
+  const tokenVal = tokEl ? tokEl.value.trim() : "";
+  const identVal = idEl ? idEl.value.trim() : "";
+  if(!tokenVal){
+    if(verify){
+      try{
+        const vRes = await api("/api/integrations/tokens/verify", {method:"POST", body:{provider, account_identifier: identVal, workspace_id: state.ws || "SSC"}});
+        toast(vRes.note || `Verified ${provider} token live!`, "ok");
+        return;
+      }catch(err){
+        toast(err.message || "Enter token or check stored credential", "bad");
+        return;
+      }
+    }
+    return toast("Paste an API Key / Token first", "bad");
+  }
+  try{
+    const res = await api("/api/integrations/tokens/save", {
+      method: "POST",
+      body: {
+        provider,
+        token: tokenVal,
+        account_identifier: identVal,
+        verify: !!verify,
+        workspace_id: state.ws || "SSC"
+      }
+    });
+    if(tokEl) tokEl.value = "";
+    toast(`${provider} token encrypted & saved${res.verified ? " + verified live" : ""}!`, "ok");
+    loadOwnerTokenVault();
+    if(typeof loadOwnerSetupChecklist === "function") loadOwnerSetupChecklist();
+    if(typeof loadSocialIntegrationChannels === "function") loadSocialIntegrationChannels();
+  }catch(e){
+    toast(e.message || "Token save failed", "bad");
+  }
+}
+window.saveVaultToken = saveVaultToken;
+
+async function revokeVaultToken(provider){
+  if(!confirm(`Revoke encrypted token for ${provider}?`)) return;
+  try{
+    await api(`/api/integrations/tokens/${encodeURIComponent(provider)}/revoke`, {method:"POST", body:{workspace_id: state.ws || "SSC"}});
+    toast(`Token revoked for ${provider}`);
+    loadOwnerTokenVault();
+    if(typeof loadOwnerSetupChecklist === "function") loadOwnerSetupChecklist();
+  }catch(e){
+    toast(e.message || "Revoke failed", "bad");
+  }
+}
+window.revokeVaultToken = revokeVaultToken;
+
+// -----------------------------------------------------------------------------
+// STUDIO MEDIA PICKER & UNIFIED CROSS-PLATFORM API TOKEN PUBLISHER
+// -----------------------------------------------------------------------------
+async function loadStudioMediaPicker(){
+  try{
+    const j = await api("/api/media");
+    const assets = j.assets || j.media || [];
+    window._studioMediaCache = assets;
+
+    const firstSel = $("#ai-vid-first-frame");
+    if(firstSel){
+      const curVal = firstSel.value;
+      const imgs = assets.filter(a => (a.file_type === "image" || String(a.filename).match(/\.(png|jpe?g|webp)$/i)) && !String(a.filename).endsWith(".svg"));
+      firstSel.innerHTML = `<option value="">None (Text-to-Video only)</option>` + imgs.map(a =>
+        `<option value="${a.id}">Asset #${a.id} — ${esc(a.filename.split('/').pop())} (${esc(a.resolution || '')})</option>`
+      ).join("");
+      if(curVal) firstSel.value = curVal;
+    }
+
+    const pubSel = $("#pub-studio-asset-select");
+    if(pubSel){
+      const curPub = pubSel.value;
+      pubSel.innerHTML = `<option value="">-- Select Gemini Image / Veo 3 Video / Studio Asset --</option>` + assets.map(a =>
+        `<option value="${a.id}">[${esc((a.file_type || 'media').toUpperCase())}] #${a.id} — ${esc(String(a.filename).split('/').pop())} (${esc(a.resolution || '')})</option>`
+      ).join("");
+      if(curPub) pubSel.value = curPub;
+    }
+  }catch(e){}
+}
+window.loadStudioMediaPicker = loadStudioMediaPicker;
+
+function onSelectStudioAssetForPublish(aidStr){
+  window._selectedPublishAssetId = aidStr ? parseInt(aidStr, 10) : null;
+  if(aidStr){
+    const url = `/api/media/download/${aidStr}`;
+    if($("#ig-post-media-url")) $("#ig-post-media-url").value = url;
+    const item = (window._studioMediaCache || []).find(a => String(a.id) === String(aidStr));
+    if(item && $("#ig-post-media-type")){
+      $("#ig-post-media-type").value = (item.file_type === "video") ? "REEL" : "IMAGE";
+    }
+    if(typeof updateIGMediaPreview === "function") updateIGMediaPreview();
+  }
+}
+window.onSelectStudioAssetForPublish = onSelectStudioAssetForPublish;
+
+async function submitUnifiedSocialPublish(publishNow){
+  const boxes = Array.from(document.querySelectorAll(".pub-plat-cb:checked")).map(cb => cb.value);
+  if(boxes.length === 0) return toast("Select at least one target social channel", "bad");
+  const caption = ($("#ig-base-caption") && $("#ig-base-caption").value.trim()) || "";
+  if(!caption) return toast("Enter a post caption first", "bad");
+  const hashtags = ($("#ig-account-hashtags") && $("#ig-account-hashtags").value.trim()) || "";
+  const mediaUrl = ($("#ig-post-media-url") && $("#ig-post-media-url").value.trim()) || "";
+  const resBox = $("#multi-publish-results");
+  if(resBox) resBox.innerHTML = `<span class="pill info">${publishNow ? "Publishing via connected API tokens..." : "Staging draft for approval..."}</span>`;
+
+  try{
+    const res = await api("/api/publish/social", {
+      method: "POST",
+      body: {
+        workspace_id: state.ws || "SSC",
+        platforms: boxes,
+        caption,
+        hashtags,
+        title: caption.split("\n")[0].slice(0, 90),
+        asset_id: window._selectedPublishAssetId || null,
+        media_url: mediaUrl,
+        publish_now: !!publishNow
+      }
+    });
+    const rows = res.results || [];
+    if(resBox){
+      resBox.innerHTML = rows.map(r => {
+        const cls = (r.status === "published" || r.status === "staged_for_approval") ? "ok" : (r.status === "authorization_required" ? "warn" : "bad");
+        return `<div style="margin-top:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span class="pill ${cls}">${esc(r.platform)}: ${esc(r.status)}</span>
+          ${r.post_url ? `<a href="${esc(r.post_url)}" target="_blank" style="color:var(--accent)">${esc(r.post_url)}</a>` : ""}
+          ${r.error ? `<span class="muted">${esc(r.error)}</span>` : ""}
+        </div>`;
+      }).join("");
+    }
+    toast(publishNow ? "Cross-platform publish run completed!" : "Draft staged in Approvals queue!");
+    if(typeof renderInstagramPublishingHistory === "function") renderInstagramPublishingHistory();
+  }catch(e){
+    if(resBox) resBox.innerHTML = `<span class="pill bad">${esc(e.message)}</span>`;
+    toast(e.message || "Publish request failed", "bad");
+  }
+}
+window.submitUnifiedSocialPublish = submitUnifiedSocialPublish;
 </script>
 </body>
 </html>
